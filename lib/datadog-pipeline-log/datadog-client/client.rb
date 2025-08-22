@@ -2,7 +2,7 @@
 
 require 'datadog_api_client'
 
-module DatadogPipelineLog
+module DatadogPipelineLog::DatadogClient
   class Client
     attr_reader :configuration
 
@@ -12,8 +12,8 @@ module DatadogPipelineLog
       setup_datadog_api_client
     end
 
-    def pipeline_api
-      @pipeline_api ||= DatadogAPIClient::V1::LogsPipelinesAPI.new
+    def dashboards_api
+      @dashboards_api ||= DatadogAPIClient::V1::DashboardsAPI.new
     end
 
     private

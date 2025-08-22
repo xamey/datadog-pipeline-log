@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module DatadogPipelineLog
+module DatadogPipelineLog::DatadogClient
   class Configuration
     attr_accessor :dd_api_key, :dd_app_key, :site
 
