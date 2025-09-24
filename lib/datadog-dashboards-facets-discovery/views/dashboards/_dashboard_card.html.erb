@@ -1,0 +1,13 @@
+<div class="dashboard-card">
+  <div class="dashboard-header">
+    <h3 class="dashboard-id">Dashboard: <%= dashboard.dashboard_id %></h3>
+  </div>
+  <div class="dashboard-content">
+    <h4>Facets (<%= dashboard.facets.length %>):</h4>
+    <ul class="facets-list">
+      <% dashboard.facets.each do |facet| %>
+        <li class="facet-item"><%= facet %></li>
+      <% end %>
+    </ul>
+  </div>
+</div> 

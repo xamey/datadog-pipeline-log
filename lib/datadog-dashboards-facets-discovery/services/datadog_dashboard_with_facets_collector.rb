@@ -1,4 +1,4 @@
-module DatadogPipelineLog::Services
+module DatadogDashboardsFacetsDiscovery::Services
   class DatadogDashboardWithFacetsCollector
     def initialize(dashboards_api)
       @dashboards_api = dashboards_api
@@ -22,7 +22,7 @@ module DatadogPipelineLog::Services
         raw_json_config = dashboard.to_json
         facets = raw_json_config.scan(/:facet=>\\\"([^\\\"]+)\\\"/).flatten.map { |facet| facet.gsub(/^@/, "") }
 
-        DatadogPipelineLog::Models::DatadogDashboardWithFacets.new(dashboard_id, facets) if facets.any?
+        DatadogDashboardsFacetsDiscovery::Models::DatadogDashboardWithFacets.new(dashboard_id, facets) if facets.any?
       end.compact
     end
   end

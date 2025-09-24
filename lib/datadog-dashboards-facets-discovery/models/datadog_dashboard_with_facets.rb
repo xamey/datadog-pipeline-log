@@ -1,4 +1,4 @@
-module DatadogPipelineLog::Models
+module DatadogDashboardsFacetsDiscovery::Models
   class DatadogDashboardWithFacets
     attr_reader :dashboard_id, :facets
 

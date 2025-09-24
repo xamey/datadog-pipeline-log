@@ -1,5 +1,5 @@
 # Define library version.
 
-module DatadogPipelineLog
+module DatadogDashboardsFacetsDiscovery
   VERSION = "0.1.0"
 end

@@ -1,0 +1,148 @@
+#!/usr/bin/env ruby
+# Command-line tool to generate HTML views of Datadog dashboards with facets using ActionView
+
+require 'optparse'
+require 'datadog-dashboards-facets-discovery'
+
+# Parse command line options
+options = {
+  view_type: :full,
+  output_file: nil,
+  output_dir: nil,
+  api_key: ENV['DD_API_KEY'],
+  site: 'datadoghq.com',
+  title: nil,
+  generate_report: false
+}
+
+OptionParser.new do |opts|
+  opts.banner = "Usage: generate_html_view [options]"
+
+  opts.on("-v", "--view-type TYPE", [:cards, :simple, :table, :stats, :full], "View type (cards, simple, table, stats, full)") do |type|
+    options[:view_type] = type
+  end
+
+  opts.on("-o", "--output FILE", "Output file path") do |file|
+    options[:output_file] = file
+  end
+
+  opts.on("-d", "--output-dir DIR", "Output directory for report generation") do |dir|
+    options[:output_dir] = dir
+    options[:generate_report] = true
+  end
+
+  opts.on("-k", "--api-key KEY", "Datadog API key") do |key|
+    options[:api_key] = key
+  end
+
+  opts.on("-s", "--site SITE", "Datadog site (datadoghq.com, datadoghq.eu)") do |site|
+    options[:site] = site
+  end
+
+  opts.on("-t", "--title TITLE", "Custom title for the HTML report") do |title|
+    options[:title] = title
+  end
+
+  opts.on("-r", "--report", "Generate a complete HTML report with all view types") do
+    options[:generate_report] = true
+  end
+
+  opts.on("-h", "--help", "Show this help message") do
+    puts opts
+    puts "\nExamples:"
+    puts "  # Generate a single view"
+    puts "  generate_html_view --view-type cards --output my_dashboards.html"
+    puts ""
+    puts "  # Generate a complete report"
+    puts "  generate_html_view --report --output-dir my_report"
+    puts ""
+    puts "  # Generate with custom title"
+    puts "  generate_html_view --title 'My Dashboard Report' --report"
+    exit
+  end
+end.parse!
+
+# Validate required options
+if options[:api_key].nil? || options[:api_key].empty?
+  puts "❌ Error: Datadog API key is required. Set DD_API_KEY environment variable or use --api-key option."
+  puts "   Example: export DD_API_KEY='your-api-key-here'"
+  puts "   Or: generate_html_view --api-key 'your-api-key-here'"
+  exit 1
+end
+
+begin
+  puts "🚀 Initializing Datadog Pipeline Log with ActionView..."
+  
+  # Initialize the gem
+  DatadogDashboardsFacetsDiscovery.init do |config|
+    config.dd_api_key = options[:api_key]
+    config.site = options[:site]
+  end
+
+  puts "✅ Initialized with site: #{options[:site]}"
+  
+  # Get dashboards data
+  puts "📊 Fetching dashboards with facets..."
+  dashboards = DatadogDashboardsFacetsDiscovery.dashboards_with_facets
+  puts "✅ Found #{dashboards.length} dashboards with facets"
+  
+  if options[:generate_report]
+    # Generate complete HTML report
+    puts "📁 Generating complete HTML report..."
+    title = options[:title] || "Datadog Dashboards Report - #{Time.now.strftime('%Y-%m-%d %H:%M:%S')}"
+    output_dir = options[:output_dir] || "datadog_reports_#{Time.now.strftime('%Y%m%d_%H%M%S')}"
+    
+    report_info = DatadogDashboardsFacetsDiscovery.generate_html_report(output_dir, title)
+    
+    puts "✅ Complete report generated in directory: #{report_info[:output_directory]}"
+    puts "📄 Generated files:"
+    report_info[:files].each do |name, path|
+      puts "   - #{name}: #{path}"
+    end
+    
+    puts "\n📋 Summary:"
+    puts "   Report type: Complete HTML report"
+    puts "   Dashboards found: #{dashboards.length}"
+    puts "   Output directory: #{report_info[:output_directory]}"
+    puts "   Total files: #{report_info[:files].length}"
+    
+    puts "\n🎉 Success! Open #{File.join(output_dir, 'index.html')} in your browser to navigate the report."
+    
+  else
+    # Generate single HTML view
+    puts "🎨 Generating #{options[:view_type]} view..."
+    title = options[:title] || "Datadog Dashboards - #{options[:view_type].to_s.capitalize} View"
+    
+    html_content = DatadogDashboardsFacetsDiscovery.render_html_view(options[:view_type], title)
+    puts "✅ HTML generated (#{html_content.length} characters)"
+    
+    # Save to file
+    output_file = options[:output_file] || "datadog_dashboards_#{options[:view_type]}_#{Time.now.strftime('%Y%m%d_%H%M%S')}.html"
+    File.write(output_file, html_content)
+    puts "💾 HTML view saved to: #{output_file}"
+    
+    # Display summary
+    puts "\n📋 Summary:"
+    puts "   View type: #{options[:view_type]}"
+    puts "   Dashboards found: #{dashboards.length}"
+    puts "   Output file: #{output_file}"
+    puts "   File size: #{(File.size(output_file) / 1024.0).round(2)} KB"
+    
+    puts "\n🎉 Success! Open #{output_file} in your browser to view the dashboards."
+  end
+  
+  puts "\n💡 Available view types:"
+  puts "   - cards: Beautiful card layout for presentations"
+  puts "   - simple: Compact list for quick scanning"
+  puts "   - table: Structured data for analysis"
+  puts "   - stats: Statistics summary and metrics"
+  puts "   - full: Interactive view with all three layouts and toggle buttons"
+  puts ""
+  puts "💡 Use --report or --output-dir to generate complete reports with all view types"
+
+rescue => e
+  puts "❌ Error: #{e.message}"
+  puts "💡 Make sure your API key is valid and you have access to the Datadog dashboards API."
+  puts "💡 Ensure ActionView and ERB gems are available: gem install actionview erubi"
+  exit 1
+end 

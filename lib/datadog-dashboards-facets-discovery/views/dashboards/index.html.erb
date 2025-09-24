@@ -1,0 +1,82 @@
+<%# Statistics Summary %>
+<div class="stats-summary">
+  <div class="stat-item">
+    <span class="stat-number"><%= @dashboards.length %></span>
+    <span class="stat-label">Dashboards</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-number"><%= @dashboards.sum { |d| d.facets.length } %></span>
+    <span class="stat-label">Total Facets</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-number"><%= @dashboards.map(&:facets).flatten.uniq.length %></span>
+    <span class="stat-label">Unique Facets</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-number"><%= @dashboards.map(&:facets).flatten.group_by(&:itself).max_by { |_, v| v.length }&.first || 'N/A' %></span>
+    <span class="stat-label">Most Common Facet</span>
+  </div>
+</div>
+
+<%# View Toggle Buttons %>
+<div class="view-toggle">
+  <button onclick="showView('cards')" class="active">Card View</button>
+  <button onclick="showView('simple')">Simple List</button>
+  <button onclick="showView('table')">Table View</button>
+</div>
+
+<%# Cards View %>
+<div id="cards-view" class="view-section active">
+  <%= render partial: 'dashboard_card', collection: @dashboards, as: :dashboard %>
+</div>
+
+<%# Simple List View %>
+<div id="simple-view" class="view-section">
+  <% @dashboards.each do |dashboard| %>
+    <div class="simple-item">
+      <strong><%= dashboard.dashboard_id %></strong>
+      <span class="facets-count">(<%= dashboard.facets.length %> facets)</span>
+      <ul class="inline-facets">
+        <% dashboard.facets.each do |facet| %>
+          <li><%= facet %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+</div>
+
+<%# Table View %>
+<div id="table-view" class="view-section">
+  <table class="dashboards-table">
+    <thead>
+      <tr>
+        <th>Dashboard ID</th>
+        <th>Facets Count</th>
+        <th>Facets</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @dashboards.each do |dashboard| %>
+        <tr>
+          <td class="dashboard-id"><%= dashboard.dashboard_id %></td>
+          <td class="facets-count"><%= dashboard.facets.length %></td>
+          <td class="facets-text"><%= dashboard.facets.join(', ') %></td>
+          <td>
+            <button onclick="copyToClipboard('<%= dashboard.dashboard_id %>')" style="background: #27ae60; color: white; border: none; padding: 5px 10px; border-radius: 3px; cursor: pointer; font-size: 12px;">
+              Copy ID
+            </button>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+
+<script>
+  function copyToClipboard(text) {
+    navigator.clipboard.writeText(text).then(function() {
+      console.log('Copied to clipboard: ' + text);
+    });
+  }
+</script> 

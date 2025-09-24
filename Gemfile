@@ -2,7 +2,7 @@
 
 source "https://rubygems.org"
 
-# Specify your gem's dependencies in datadog-pipeline-log.gemspec
+# Specify your gem's dependencies in datadog-dashboards-facets-discovery.gemspec
 gemspec
 
 gem "irb"
@@ -13,3 +13,5 @@ gem "rspec", "~> 3.0"
 gem "rubocop", "~> 1.21"
 
 gem 'datadog_api_client'
+gem 'actionview'
+gem 'erubi'

@@ -46,8 +46,6 @@ You can also configure additional options:
 DatadogPipelineLog.init do |config|
   config.dd_api_key = ENV['DD_API_KEY']
   config.site = 'datadoghq.eu'  # For EU region
-  config.timeout = 60
-  config.logger = Rails.logger  # Optional logging
 end
 ```
 

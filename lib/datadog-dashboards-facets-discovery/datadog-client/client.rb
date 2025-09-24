@@ -2,7 +2,7 @@
 
 require 'datadog_api_client'
 
-module DatadogPipelineLog::DatadogClient
+module DatadogDashboardsFacetsDiscovery::DatadogClient
   class Client
     attr_reader :configuration
 
